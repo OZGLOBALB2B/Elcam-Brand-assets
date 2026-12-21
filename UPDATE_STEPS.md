@@ -18,4 +18,4 @@ On github.com: open the folder → "..." menu → Delete directory.
 - assets/js/zipmap.js stays empty on the public site.
 
 Commit message:
-General icons: load the full Lucide library live in Elcam colours
+General icons: load the full Lucide library live in Elcam colours; remove the product image upload tile

@@ -197,12 +197,6 @@ button.zip{font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .values{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .values .card .pv{aspect-ratio:1/1;padding:32%}
 .prod .ph{background:#fff;border:1px solid var(--line)}
-.prod .up-item .ph img{object-fit:contain;padding:8%}
-.prod .ph.up{display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;border:1.5px dashed var(--line);color:var(--muted);min-height:260px;transition:border-color .2s,color .2s}
-.prod .ph.up span{font-weight:600;font-size:15px}
-.prod .ph.up small{display:block;font-weight:400;font-size:13px;margin-top:4px}
-.prod .ph.up:hover,.prod .ph.up.over{border-color:var(--orange);color:var(--orange)}
-.prod .rm{background:none;border:0;padding:0;font:inherit;color:var(--orange);cursor:pointer;text-decoration:underline}
 .values .card .meta,#meweGrid .card .meta{flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;flex:1}
 .rule-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:22px}
 .rule{background:var(--panel);border-radius:14px;padding:22px}

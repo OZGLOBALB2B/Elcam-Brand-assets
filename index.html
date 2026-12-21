@@ -369,7 +369,6 @@
       <figure><div class="ph cut"><img src="assets/img/photo-product-care.jpg" alt="Stopcock in use on a patient's hand" style="object-fit:cover;padding:0"></div><figcaption>Medical care photoshoots</figcaption></figure>
       <figure><div class="ph cut"><img src="assets/img/render-stopcock.png" alt="3D render of a stopcock"></div><figcaption>3D render</figcaption></figure>
       <figure><div class="ph cut"><img src="assets/img/render-line.png" alt="3D render of a connector line" style="transform:rotate(90deg) scale(1.5)"></div><figcaption>3D render</figcaption></figure>
-      <figure class="up-tile"><label class="ph cut up"><input type="file" accept="image/png,image/jpeg" multiple hidden><span>+ Upload product image<small>PNG or JPG · shown on white</small></span></label><figcaption>Add product image</figcaption></figure>
     </div>
   </div>
 </section>
@@ -428,38 +427,5 @@
 <script src="assets/js/lucide-names.js"></script>
 <script src="assets/js/zipmap.js"></script>
 <script src="assets/js/main.js"></script>
-<script>
-(function(){
-  const g=document.querySelector('#imagery .prod'); if(!g) return;
-  const tile=g.querySelector('.up-tile'), inp=tile.querySelector('input'), lab=tile.querySelector('label');
-  const K='elcamProductUploads'; let list=[];
-  try{list=JSON.parse(localStorage.getItem(K)||'[]')}catch(e){}
-  const save=()=>{try{localStorage.setItem(K,JSON.stringify(list))}catch(e){}};
-  function render(){
-    g.querySelectorAll('.up-item').forEach(n=>n.remove());
-    list.forEach((it,i)=>{
-      const f=document.createElement('figure'); f.className='up-item';
-      f.innerHTML='<div class="ph cut"><img></div><figcaption></figcaption>';
-      const im=f.querySelector('img'); im.src=it.src; im.alt=it.name;
-      const c=f.querySelector('figcaption'); c.textContent=it.name+' · ';
-      const b=document.createElement('button'); b.type='button'; b.className='rm'; b.textContent='Remove';
-      b.onclick=()=>{list.splice(i,1);save();render()}; c.appendChild(b);
-      g.insertBefore(f,tile);
-    });
-  }
-  function add(files){
-    [...files].filter(f=>/^image\/(png|jpeg)$/.test(f.type)).forEach(f=>{
-      const r=new FileReader();
-      r.onload=()=>{list.push({name:f.name.replace(/\.[^.]+$/,''),src:r.result});save();render()};
-      r.readAsDataURL(f);
-    });
-  }
-  inp.addEventListener('change',()=>{add(inp.files);inp.value=''});
-  lab.addEventListener('dragover',e=>{e.preventDefault();lab.classList.add('over')});
-  lab.addEventListener('dragleave',()=>lab.classList.remove('over'));
-  lab.addEventListener('drop',e=>{e.preventDefault();lab.classList.remove('over');add(e.dataTransfer.files)});
-  render();
-})();
-</script>
 </body>
 </html>

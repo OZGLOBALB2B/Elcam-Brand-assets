@@ -11,6 +11,7 @@ assets/css/style.css    styles
 assets/js/data.js       asset lists (logos, icons, shapes …) used to draw the grids
 assets/js/main.js       navigation, toggles, search, downloads, lightbox
 assets/js/zipmap.js     keep empty on the public site
+assets/js/lucide-names.js  fallback list of Lucide icon names (used only if tags.json can't be fetched)
 assets/fonts/           DM Sans + Hatrik web fonts
 assets/img/             photos, layouts and social examples from the brandbook
 downloads/              master SVG files, fonts, posters
@@ -34,6 +35,15 @@ command, output directory = root.
 Replace the SVG in `downloads/…` keeping the same file name. If you add or
 remove an item, update its entry in `assets/js/data.js`, and rebuild the
 matching ZIP in `downloads/zip/`.
+
+## General icons
+
+The General icons section has no icon files in the repo. It loads the full
+Lucide library live from the CDN (`lucide@latest`, plus `lucide-static@latest/tags.json`
+for search) and draws every icon in the brand colours: orange from the `--orange`
+variable in `style.css` or white, 1.5 px stroke, rounded caps and joins. SVG, PNG
+(512 px) and ZIP downloads are generated in the browser. New Lucide icons appear
+automatically; the site needs an internet connection for this section.
 
 ## Fonts
 

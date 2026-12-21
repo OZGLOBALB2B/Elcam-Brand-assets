@@ -160,19 +160,110 @@ render.vCol = () => {
     <div class="meta"><b>${s.name}</b><div class="dl">${link(o ? s.svg_o : s.svg_w, 'SVG')}${link(o ? s.png_o : s.png_w, 'PNG')}</div></div></div>`).join('');
   markDL();
 };
+/* ---------- general icons: the full Lucide library, live from the CDN, drawn in Elcam colours ---------- */
 const pretty = n => n.replace(/-/g, ' ');
+const LUCIDE_JS = 'https://cdn.jsdelivr.net/npm/lucide@latest/dist/umd/lucide.min.js';
+const LUCIDE_TAGS = 'https://cdn.jsdelivr.net/npm/lucide-static@latest/tags.json';
+const JSZIP_JS = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+const ICON_ATTR = 'fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"';
+const brandOrange = () => getComputedStyle(document.documentElement).getPropertyValue('--orange').trim() || '#F37024';
+const icColor = () => state.icCol === 'o' ? brandOrange() : '#FFFFFF';
+const icColName = () => state.icCol === 'o' ? 'Orange' : 'White';
+let lucideSet = null, lucideLoading = null, shown = 0;
+const PAGE = 180;
+const loadScript = src => new Promise((ok, no) => {
+  const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = no; document.head.appendChild(s);
+});
+const nodeToSvg = node => node.map(([tag, a]) =>
+  `<${tag} ${Object.entries(a).filter(([k]) => k !== 'key').map(([k, v]) => `${k}="${esc(v)}"`).join(' ')}/>`).join('');
+const loadLucide = () => lucideLoading || (lucideLoading = loadScript(LUCIDE_JS).then(async () => {
+  let tags = null;                                   // live names + search tags (blocked in the Claude preview: falls back to a local name list)
+  try { const r = await fetch(LUCIDE_TAGS); if (r.ok) tags = await r.json(); } catch (e) {}
+  const norm = s => s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  const byNorm = new Map((tags ? Object.keys(tags) : (window.LUCIDE_NAMES || [])).map(n => [norm(n), n]));
+  const kebab = k => k.replace(/([a-z0-9])([A-Z])/g, '$1-$2').replace(/([A-Z])([A-Z][a-z])/g, '$1-$2').replace(/([a-zA-Z])(\d)/g, '$1-$2').toLowerCase();
+  const groups = new Map();                          // aliases share one icon node: keep one entry per icon
+  for (const [k, node] of Object.entries(window.lucide.icons)) { if (!groups.has(node)) groups.set(node, []); groups.get(node).push(k); }
+  lucideSet = [...groups].map(([node, keys]) => {
+    const name = keys.map(k => byNorm.get(norm(k))).find(Boolean) || kebab(keys[keys.length - 1]);
+    return { name, body: nodeToSvg(node), tags: (tags && tags[name]) || [] };
+  }).sort((a, b) => a.name.localeCompare(b.name));
+}).catch(err => { lucideLoading = null; throw err; }));
+
+const iconSource = () => lucideSet || [];
+const iconList = () => {
+  const q = ($('#iconSearch').value || '').trim().toLowerCase();
+  if (!q) return iconSource();
+  return iconSource().filter(i => pretty(i.name).includes(q) || i.name.includes(q) || i.tags.some(t => t.includes(q)));
+};
+const iconSvg = (i, color, size) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 24 24" ${ICON_ATTR} stroke="${color}">${i.body.replace(/currentColor/g, color)}</svg>`;
+const iconFile = (i, ext) => `Elcam_Icon_${i.name}_${icColName()}.${ext}`;
+const saveBlob = async (filename, blob) => {
+  if (window.claude) {
+    const n = await getDL();
+    if (!n) { toast('Downloads are available on the published site'); return; }
+    await n.save({ filename, data: blob });
+  } else {
+    const u = URL.createObjectURL(blob);
+    Object.assign(document.createElement('a'), { href: u, download: filename }).click();
+    setTimeout(() => URL.revokeObjectURL(u), 4000);
+  }
+};
+const iconPng = async (i, size) => {
+  const src = URL.createObjectURL(new Blob([iconSvg(i, icColor(), size)], { type: 'image/svg+xml' }));
+  const img = new Image();
+  await new Promise((ok, no) => { img.onload = ok; img.onerror = no; img.src = src; });
+  const c = Object.assign(document.createElement('canvas'), { width: size, height: size });
+  c.getContext('2d').drawImage(img, 0, 0, size, size);
+  URL.revokeObjectURL(src);
+  return new Promise(r => c.toBlob(r, 'image/png'));
+};
+
 render.icCol = () => {
   const o = state.icCol === 'o';
-  const q = ($('#iconSearch').value || '').trim().toLowerCase();
-  const list = D.icons.filter(i => pretty(i.name).includes(q));
   $('#icWrap').classList.toggle('dark', !o);
-  $('#icGrid').innerHTML = list.map(s => `
-    <div class="ic" tabindex="0"><img src="${o ? s.svg_o : s.svg_w}" alt=""><span>${pretty(s.name)}</span>
-    <div class="dl">${link(o ? s.svg_o : s.svg_w, 'SVG')}${link(o ? s.png_o : s.png_w, 'PNG')}</div></div>`).join('');
-  $('#icCount').textContent = list.length ? `${list.length} of ${D.icons.length} icons` : 'No icon matches that search — try another word.';
-  markDL();
+  if (!lucideSet) {
+    $('#icGrid').innerHTML = ''; $('#icMore').hidden = true;
+    $('#icCount').textContent = 'Loading the latest Lucide library…';
+    loadLucide().then(render.icCol).catch(() => {
+      $('#icCount').textContent = 'The Lucide library could not be loaded right now. Check the connection and try again.';
+    });
+    return;
+  }
+  const list = iconList();
+  shown = Math.max(shown, PAGE);
+  $('#icGrid').innerHTML = list.slice(0, shown).map(i => `
+    <div class="ic" tabindex="0"><svg viewBox="0 0 24 24" ${ICON_ATTR} stroke="currentColor" aria-hidden="true">${i.body}</svg><span>${esc(pretty(i.name))}</span>
+    <div class="dl"><button type="button" data-ic="${esc(i.name)}" data-f="svg">SVG</button><button type="button" data-ic="${esc(i.name)}" data-f="png">PNG</button></div></div>`).join('');
+  const more = list.length - shown;
+  $('#icMore').hidden = more <= 0;
+  $('#icMore').textContent = `Show ${Math.min(more, PAGE)} more`;
+  const total = iconSource().length;
+  $('#icCount').textContent = !list.length ? 'No icon matches that search. Try another word.'
+    : `${list.length} of ${total} Lucide icons · live from lucide.dev, drawn in Elcam colours`;
+  $('#icZipAll').textContent = list.length === total ? `All ${total} icons as SVG (ZIP)` : `These ${list.length} icons as SVG (ZIP)`;
+  $('#icZipAll').disabled = !list.length;
 };
-$('#iconSearch').addEventListener('input', render.icCol);
+$('#iconSearch').addEventListener('input', () => { shown = PAGE; render.icCol(); });
+$('#icMore').addEventListener('click', () => { shown += PAGE; render.icCol(); });
+$('#icGrid').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-ic]'); if (!b) return;
+  const i = iconSource().find(x => x.name === b.dataset.ic); if (!i) return;
+  try {
+    if (b.dataset.f === 'svg') await saveBlob(iconFile(i, 'svg'), new Blob([iconSvg(i, icColor(), 512)], { type: 'image/svg+xml' }));
+    else await saveBlob(iconFile(i, 'png'), await iconPng(i, 512));
+  } catch (err) { if (!err || err.code !== 'declined') toast('Could not create the file'); }
+});
+$('#icZipAll').addEventListener('click', async () => {
+  const list = iconList(); if (!list.length) return;
+  toast('Preparing download…');
+  try {
+    if (!window.JSZip) await loadScript(JSZIP_JS);
+    const z = new JSZip(), col = icColor();
+    list.forEach(i => z.file(iconFile(i, 'svg'), iconSvg(i, col, 512)));
+    await saveBlob(`Elcam_Lucide_Icons_${icColName()}.zip`, await z.generateAsync({ type: 'blob' }));
+  } catch (err) { if (!err || err.code !== 'declined') toast('Could not create the ZIP'); }
+});
 
 /* ---------- ME WE / posters ---------- */
 const MEWE_TXT = { Color: ['Full colour', 'bg-white'], Orange: ['One colour · orange', 'bg-white'], White: ['One colour · white', 'bg-orange'], Negative: ['Negative · dark backgrounds', 'bg-black'] };
@@ -215,7 +306,6 @@ const PKG = [
   ['Elcam_Font_DM_Sans', 'DM Sans font', 'Variable font, roman and italic'],
   ['Elcam_ProductLine_Icons', 'Product line icons', 'Tile, colour and white versions'],
   ['Elcam_Values_Icons', 'Values icons', 'Care, Quality, Consistency, Growth · orange and white'],
-  ['Elcam_General_Icons', 'General icons', `${D.icons.length} icons · orange and white`],
   ['Elcam_Graphic_Shapes', 'Graphic shapes', `${D.shapes.length} shapes · orange and white`],
   ['Elcam_MEWE', 'ME WE', 'Four colour versions'],
   ['Elcam_Mission_Posters_EN', 'Mission posters (English)', 'Two layouts · PDF, PNG and SVG'],
@@ -238,5 +328,5 @@ const side = $('#side'), mb = $('#menuBtn');
 mb.addEventListener('click', () => { const o = side.classList.toggle('open'); mb.setAttribute('aria-expanded', o); });
 links.forEach(a => a.addEventListener('click', () => { side.classList.remove('open'); mb.setAttribute('aria-expanded', false); }));
 
-window.addEventListener('claude:export', e => e.detail && e.detail.setRows && e.detail.setRows('#icGrid', D.icons.map(i => ({ Icon: pretty(i.name), SVG: i.svg_o, PNG: i.png_o }))));
+window.addEventListener('claude:export', e => e.detail && e.detail.setRows && e.detail.setRows('#icGrid', iconList().map(i => ({ Icon: pretty(i.name), Lucide: 'https://lucide.dev/icons/' + i.name }))));
 }

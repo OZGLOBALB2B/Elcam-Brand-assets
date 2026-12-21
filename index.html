@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Elcam Medical Brand Guidelines</title>
-<meta name="claude:search" content="Interactive digital brand guidelines for Elcam Medical: logo, symbol, typography, colour palette, messages, product line icons, graphic shapes, values and general icons, ME WE graphic, mission poster, imagery, layouts and social examples. Every asset can be downloaded in SVG and PNG, in orange and white. Clean white layout with an orange accent and a fixed side navigation, like a brand portal or brandbook website.">
+<meta name="claude:search" content="Interactive digital brand guidelines for Elcam Medical: logo, symbol, typography, colour palette, messages, product line icons, graphic shapes, values and general icons, ME WE graphic, mission poster, imagery, layouts and social examples. Every asset can be downloaded in SVG and PNG, in orange and white, and the icon section also browses the full Lucide icon library in brand colours. Clean white layout with an orange accent and a fixed side navigation, like a brand portal or brandbook website.">
 <meta name="description" content="Elcam Medical brand guidelines 2027 — logo, colours, typography, icons and downloadable brand assets.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32">
@@ -284,21 +284,21 @@
   <div class="wrap">
     <div class="sec-head">
       <div><p class="num">10</p><h2>General icons</h2></div>
-      <p>The general set is based on <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>, drawn as outlines with a 1.5 px stroke and rounded ends. Hover an icon to download it.</p>
+      <p>The general set is based on <a href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a>, drawn as outlines with a 1.5 px stroke and rounded ends. The full, up-to-date Lucide library loads here in Elcam colours. Search for an icon and hover it to download.</p>
     </div>
     <div class="bar">
       <div class="tools">
         <input class="search" id="iconSearch" type="search" placeholder="Search icons" aria-label="Search icons">
         <div class="seg" data-seg="icCol"><button class="on" data-v="o">Orange</button><button data-v="w">White</button></div>
       </div>
-      <a class="zip" href="downloads/zip/Elcam_General_Icons.zip" data-dl>All icons (ZIP)</a>
+      <button class="zip" id="icZipAll" type="button">Icons as SVG (ZIP)</button>
     </div>
-    <div id="icWrap"><div class="icon-grid" id="icGrid"></div></div>
+    <div id="icWrap"><div class="icon-grid" id="icGrid"></div><button class="zip ghost more" id="icMore" type="button" hidden>Show more</button></div>
     <p class="note" id="icCount"></p>
     <div class="rule-list">
       <div class="rule"><b>One style</b><span>Outline only, 1.5 px stroke, rounded caps and joins. Don't mix with filled icons.</span></div>
       <div class="rule"><b>Brand colours</b><span>Orange on white or light grey, white on orange or dark backgrounds.</span></div>
-      <div class="rule"><b>Need another icon?</b><span>Pick it from the Lucide library and apply the same stroke and colour.</span></div>
+      <div class="rule"><b>Need another icon?</b><span>Search the library above and download it. It comes out in Elcam colours with the 1.5 px stroke.</span></div>
     </div>
   </div>
 </section>
@@ -425,6 +425,7 @@
 <div class="toast" id="toast"></div>
 
 <script src="assets/js/data.js"></script>
+<script src="assets/js/lucide-names.js"></script>
 <script src="assets/js/zipmap.js"></script>
 <script src="assets/js/main.js"></script>
 <script>

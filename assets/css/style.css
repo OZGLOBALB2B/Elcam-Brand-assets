@@ -180,6 +180,13 @@ td .dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-a
 .icon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
 .ic{border:1px solid var(--line);border-radius:12px;background:#fff;padding:18px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:10px;position:relative}
 .ic img{width:40px;height:40px}
+.ic svg{width:40px;height:40px;color:var(--orange)}
+.dark .ic svg{color:#fff}
+.dl button{font:inherit;font-size:12px;font-weight:600;padding:6px 10px;border-radius:7px;background:var(--panel);color:var(--ink);border:1px solid var(--line);min-height:32px;cursor:pointer}
+.dl button:hover{background:var(--orange);border-color:var(--orange);color:#fff}
+.zip[hidden],.more[hidden]{display:none}
+button.zip{font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.more{display:flex;margin:16px auto 0}
 .ic span{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.3}
 .ic .dl{opacity:0;position:absolute;inset:auto 6px 6px 6px;justify-content:center;transition:opacity .15s}
 .ic:hover .dl,.ic:focus-within .dl{opacity:1}
